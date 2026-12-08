@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>E-Modul Gelombang Bunyi · Dolalak</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Sniglet:wght@800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9eae2;--ttl:#1553c7;--blue:#6fadd3;--blue2:#3a92cc;--gray:#cdd5de;--lil:#d9b8d6;--ink:#111}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#2b3340;font-family:Poppins,system-ui,sans-serif;color:var(--ink)}
+#app{height:100%;display:flex;flex-direction:column;align-items:center}
+#bar{width:100%;max-width:560px;display:flex;align-items:center;gap:8px;padding:8px 12px;color:#fff;font-weight:600;font-size:14px}
+#bar span{flex:1;text-align:center}
+button{font:inherit;cursor:pointer}
+.ib{background:#fff;border:0;border-radius:20px;padding:6px 12px;font-weight:600}
+#stage{flex:1;width:100%;max-width:560px;position:relative;overflow:hidden;background:var(--bg);border-radius:14px 14px 0 0}
+.pg{position:absolute;inset:0;overflow-y:auto;padding:70px 20px 90px;background:var(--bg)}
+.pg::before{content:"";position:absolute;top:0;right:0;width:75%;height:100px;background:url(assets/bunting.png) right top/100% auto no-repeat;pointer-events:none}
+#p0::before{display:none}
+.hd{position:absolute;top:6px;left:8px;width:105px}
+.fi{height:58px;vertical-align:middle;margin-right:8px}
+.logos{display:flex;justify-content:space-between;align-items:center;padding:0 6px}.logos img{height:72px}
+h1{font-family:Sniglet,cursive;color:var(--ttl);font-size:30px;line-height:1.1;margin:8px 0 14px;text-transform:uppercase;text-align:center}
+h3{font-size:15px;margin:14px 0 4px}
+p,li{font-size:14px;line-height:1.55;text-align:justify}
+.box{background:var(--gray);border-radius:18px;padding:14px;margin:12px 0}
+.eth{background:var(--blue);border-radius:6px;padding:12px;margin:12px 0}
+.data{background:var(--blue);padding:12px;margin:12px 0;overflow-x:auto}
+textarea,input[type=number],input[type=text]{width:100%;border:0;border-radius:14px;background:var(--blue2);color:#fff;padding:10px;font:inherit;font-size:14px}
+textarea::placeholder,input::placeholder{color:#dbeaf5}
+textarea{min-height:64px;resize:vertical}
+table{border-collapse:separate;border-spacing:5px;width:100%;font-size:12px;font-weight:600}
+td input{padding:7px 5px;text-align:center;border-radius:10px;min-width:54px}
+.btn{background:var(--lil);border:0;border-radius:14px;padding:8px 16px;font-weight:600;margin:4px 4px 4px 0}
+.opt{display:block;width:100%;text-align:left;background:#a9cadf;border:0;border-radius:16px;padding:10px 14px;margin:6px 0;font-size:14px}
+.opt.ok{background:#8fd19e}.opt.no{background:#f09a9a}
+.fb{font-size:13px;font-weight:600;min-height:20px}
+.q{background:#9ac3d8;border-radius:22px;padding:14px;margin:10px 0}
+.q label{display:flex;gap:10px;align-items:flex-start;background:var(--blue2);color:#fff;border-radius:18px;padding:10px 14px;margin:7px 0;font-size:13.5px;font-weight:600}
+.q label.ok{background:#2e9e55}.q label.no{background:#c0392b}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menu button{background:var(--gray);border:0;padding:16px 8px;font-weight:600;font-size:14px}
+.cover{text-align:center;padding-top:80px}
+.cover .sub{font-size:20px;font-weight:500;margin:30px 0 4px}
+.nav{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:10px;background:var(--gray);border-radius:30px;padding:6px 12px;z-index:5}
+.nav button{width:42px;height:42px;border-radius:50%;border:0;font-size:20px;background:radial-gradient(circle at 35% 30%,#f3b6f7,#8a8a8a);color:#fff}
+.nav .h{background:#fbc9f2;color:#000}
+.meter{height:14px;background:#fff;border-radius:8px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:#2e9e55;transition:width .1s}
+.foot{font-family:Sniglet,cursive;color:var(--ttl);text-align:center;margin-top:20px;text-transform:uppercase}
+img.deco{max-width:100%;display:block;margin:10px auto}
+.f{font-family:"Times New Roman",serif;font-size:16px;text-align:center;background:#fff6c9;padding:8px;border-radius:6px;margin:6px 0}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="bar"><button class="ib" onclick="go(2)">🏠 Menu</button><span>Gelombang Bunyi · Dolalak</span><button class="ib" onclick="fs()">⛶</button></div>
+  <div id="stage"></div>
+</div>
+<script>
+/* ===== Helper pembuat komponen ===== */
+const $=(s,r=document)=>r.querySelector(s);
+const ta=(id,ph='Tuliskan jawabanmu di sini…')=>`<textarea data-s id="${id}" placeholder="${ph}"></textarea>`;
+const num=(id)=>`<input type="number" step="any" data-s id="${id}">`;
+const foot='<div class="foot"><img class="fi" src="assets/penari-kecil.png" alt="" onerror="this.remove()">Modul Gelombang Bunyi</div>';
+const opts=(id,list,ans)=>`<div data-quiz="${ans}">${list.map((t,i)=>`<button class="opt" onclick="pick(this,${i})">${t}</button>`).join('')}<div class="fb"></div></div>`;
+const lit=(id,intro,items,key)=>`<h1>Soal Literasi Sains</h1><p>Pilihlah jawaban yang benar dan tepat dengan mencentang jawaban.</p>
+<div class="q"><b>${intro}</b><div data-key="${key}">${items.map((t,i)=>`<label><input type="checkbox" value="${'ABCDE'[i]}"><span>${'ABCDE'[i]}. ${t}</span></label>`).join('')}</div></div>
+<button class="btn" onclick="cek(this)">Periksa Jawaban</button><div class="fb"></div>${foot}`;
+const copyBtn=(ids)=>`<button class="btn" onclick="salin('${ids}')">📝 Salin Jawaban LKM</button>`;
+
+/* ===== Isi halaman (urutan sama dengan PDF) ===== */
+const P=[
+/*0*/`<div class="cover"><div class="logos" style="margin-top:-60px"><img src="assets/logo-kurikulum-merdeka.png" alt="" onerror="this.remove()"><img src="assets/logo-uny.png" alt="" onerror="this.remove()"></div><h1 style="font-size:36px">Elektronik Modul<br>Gelombang Bunyi</h1>
+<img class="deco" style="width:60%;margin-left:0" src="assets/penabuh.png" alt="" onerror="this.remove()"><p class="sub">Untuk SMA/MA</p><b style="font-size:22px">KELAS XI FASE F</b>
+<img class="deco" style="width:55%" src="assets/penari.png" alt="" onerror="this.remove()"><p style="text-align:center"><b>Disusun oleh:<br>Alfina Husna Fahmi, S.Si.</b></p></div>`,
+/*1*/`<h1>Kata Pengantar</h1><div class="box"><p><b>Puji syukur kami panjatkan kepada Allah SWT, Tuhan Yang Maha Esa atas rampungnya e-modul Gelombang Bunyi Berbasis Guided Inquiry Learning Terintegrasi Etnofisika Alat Musik Pengiring Tari Dolalak Purworejo. Modul ini berangkat dari fenomena sederhana di sekitar kita seperti mengapa bunyi jidhur terdengar hingga ujung lapangan sementara kecer hanya jelas dari dekat untuk mengajak kamu melihat terbang, kendang, dan jidhur sebagai laboratorium fisika gelombang bunyi yang nyata.</b></p>
+<p><b>Kegiatan dalam modul ini disusun mengikuti tahapan inkuiri terbimbing, mulai dari merumuskan masalah, menyusun hipotesis, mengujinya lewat percobaan sederhana dan aplikasi ponsel gratis, hingga menganalisis dan menyampaikan hasilnya. Seluruh materi fisika dan kajian Dolalak disusun berdasarkan buku referensi fisika dasar terpercaya, buku siswa kelas XI, serta jurnal seni dan sejarah, dengan harapan kamu tidak sekadar hafal rumus, tetapi juga makin mengenal dan ikut melestarikan kesenian daerah.</b></p>
+<p><b>Penyusun menyadari e-modul ini masih memiliki ruang untuk disempurnakan. Oleh karena itu, kritik dan saran yang membangun dari guru, siswa, maupun pegiat seni Dolalak sangat diharapkan demi perbaikan pada edisi berikutnya.</b></p>
+<p style="text-align:right"><b>Yogyakarta, November 2026<br>Penyusun</b></p></div>`,
+/*2*/`<h1>Menu Modul</h1><div class="menu" id="menu"></div>`,
+/*3*/`<h1>Petunjuk Penggunaan</h1><h3>Untuk Murid</h3><ul><li>Baca pendahuluan kemudian pelajari Kegiatan Belajar (KB) 1 hingga 5 berurutan.</li><li>Setiap KB dibuka dengan orientasi masalah, sehingga tuliskan hipotesismu sebelum membaca materi, jika dugaan keliru tidak apa-apa.</li><li>Kerjakan Lembar Kerja Murid secara berkelompok menggunakan e-modul ini dengan laboratorium virtual yang tersedia.</li><li>Cek pemahamanmu dengan menjawab soal yang tersedia, jika skor di bawah 75 refleksikan kembali pemahamanmu, lalu ulangi kembali.</li></ul>
+<h3>Untuk Guru</h3><ul><li>Modul ini dipakai mandiri atau terbimbing sehingga guru sebagai fasilitator.</li></ul>
+<h3><i>Alur Guided Inquiry Learning</i></h3><p>Orientasi → Hipotesis → Investigasi → Data → Analisis → Kesimpulan &amp; Komunikasi</p>
+<button class="btn" style="background:#72b0d4" onclick="alert('Pojok Etnofisika: kaitan fisika dengan alat musik Dolalak (terban, kendang, jidhur).')">Pojok Etnofisika</button><button class="btn" onclick="alert('Info Sains: bunyi adalah gelombang mekanik longitudinal yang butuh medium.')">Info Sains</button>${foot}`,
+/*4*/`<h1>Kompetensi dan Tujuan Pembelajaran</h1><h3>Kompetensi Pembelajaran Fisika Fase F</h3><p>Murid mampu menerapkan konsep dan prinsip getaran harmonis, gelombang bunyi, dan gelombang cahaya dalam menyelesaikan masalah sehari-hari. Keterampilan prosesnya: mengamati; mempertanyakan dan memprediksi; merencanakan dan melakukan penyelidikan; memproses dan menganalisis data; mengevaluasi dan merefleksi; serta mengomunikasikan hasil.</p>
+<h3>Tujuan Pembelajaran</h3><ol><li>Menjelaskan jenis bunyi berdasarkan frekuensi dan perbedaan bunyi dug dan tak pada terbang melalui percobaan resonansi.</li><li>Menentukan cepat rambat bunyi dan menjelaskan sifat-sifat gelombang bunyi.</li><li>Menghitung frekuensi nada dasar dan nada atas pada dawai dan pipa organa.</li><li>Menghitung intensitas dan taraf intensitas serta menentukan jarak aman penonton.</li><li>Menganalisis efek Doppler pada kirab budaya dan paralayang.</li><li>Mengomunikasikan hasil dan menghargai serta melestarikan Dolalak.</li></ol>
+<div class="box"><h3>Literasi Sains (LS)</h3><ol><li>Menjelaskan fenomena ilmiah</li><li>Penyelidikan dan analisis data</li><li>Literasi informasi dan pengambilan keputusan</li><li>Pengetahuan sains</li><li>Konteks dan sikap terhadap sains</li></ol></div>
+<div class="box"><h3>Cinta Budaya Lokal (CBL)</h3><ol><li>Pengetahuan budaya lokal</li><li>Apresiasi dan kebanggaan</li><li>Kepedulian dan pelestarian</li><li>Pengembangan dan keterbukaan selektif</li></ol></div>${foot}`,
+/*5*/`<h1>Pendahuluan</h1><p>Suasana siang di Desa Sejiwan, Loano Purworejo mulai ramai. Di atas panggung, para penari berseragam hitam bergaris emas sudah bersiap. Tak lama, jidhur ditabuh: dhung. Bahkan dari jalan desa, dentumannya sudah terasa sebelum penabuhnya terlihat. Dolalak adalah kesenian rakyat khas Kabupaten Purworejo yang dikenal sejak sekitar tahun 1915. Namanya diambil dari nada do dan la. Gerakannya memadukan dansa Barat dan pencak silat Jawa, lengkap dengan kostum yang terinspirasi dari seragam serdadu masa lalu.</p>
+<p>Iringan tradisi terdiri atas tiga terbang (rebana), kendang, dan jidhur, ditambah kecer dan vokal. Setiap alat menyimpan pertanyaan fisika:</p><ul><li>Mengapa pukulan di tengah terbang berbunyi dug dan di pinggir tak? (KB 1)</li><li>Mengapa ada jeda antara melihat pukulan jidhur dan mendengarnya? (KB 2)</li><li>Mengapa penabuh mengencangkan kulit dan tali sebelum pentas? (KB 3)</li><li>Seberapa jauh penonton sebaiknya berdiri dari speaker? (KB 4)</li><li>Mengapa nada musik Dolalak dari mobil hias kirab di Alun-Alun Purworejo berubah saat melintas? (KB 5)</li></ul>
+<div class="box"><p>Kamu akan menjawabnya lewat empat penyelidikan: resonansi terbang, cepat rambat bunyi, intensitas dan taraf intensitas, serta efek Doppler.</p></div>${foot}`,
+/*6*/`<h1>KB 1 : Bunyi dan Frekuensi</h1><h3>Orientasi Masalah dan Hipotesis</h3><p>Dalam satu irama, penabuh memukul membran di tengah (dug) dan di pinggir (tak). Bunyinya berbeda padahal alat dan tangannya sama.</p>
+<div class="box"><b>Menurutmu bunyi ‘dug’ berbeda dengan ‘tak’ karena…</b>${ta('h1')}</div>
+<h3>A. Hakikat Gelombang Bunyi</h3><p>Bunyi muncul dari benda yang bergetar. Membran terbang yang dipukul mendorong udara sehingga terbentuk rapatan dan renggangan. Arah getar partikel sejajar arah rambat: bunyi adalah gelombang longitudinal dan mekanik (butuh medium; di ruang hampa tidak terdengar).</p>
+<h3>B. Jenis Bunyi berdasarkan Frekuensi</h3><ul><li><b>Infrasonik</b>: &lt;20 Hz, hanya didengar hewan tertentu seperti gajah, paus, maupun gejala alam seperti gempa bumi.</li><li><b>Audiosonik</b>: 20–20.000 Hz, rentang pendengaran manusia, mencakup bunyi sehari-hari hingga alat musik Dolalak.</li><li><b>Ultrasonik</b>: &gt;20.000 Hz, terdengar oleh kelelawar dan lumba-lumba, dimanfaatkan pada USG dan sonar.</li></ul>
+<div class="eth"><h3>Pojok Etnofisika : bunyi ‘dug’ dan ‘tak’</h3><p>Dug sebagai nada rendah yang dipukul di tengah terbang dalam, bergema lama. Seluruh membran bergetar sebagai satu bagian besar dan udara dalam bingkai ikut beresonansi.</p><p>Tak sebagai nada tinggi yang dipukul di pinggir terbang sehingga kering, singkat. Membran dekat bingkai tertahan sehingga hanya bagian sempit yang bergetar dan cepat teredam.</p></div>
+<p><b>Resonansi</b> terjadi ketika benda dipaksa bergetar pada frekuensi yang sama atau dekat dengan frekuensi alaminya, sehingga amplitudonya membesar.</p>${foot}`,
+/*7*/`<h1>LKM : Resonansi pada Terbang</h1><h3>Rumusan Masalah</h3><ol><li>Bagaimana frekuensi ‘dug’ dan ‘tak’ pada empat terbang berbeda?</li><li>Apakah ada hubungannya dengan ukuran terbang?</li></ol>
+<h3>Percobaan</h3><ol><li>Bunyikan terbang virtual (rekaman spektrum) di bagian tengah (dug) dan pinggir (tak).</li><li>Frekuensi tercatat otomatis ke tabel; ubah bila hasil pengamatanmu berbeda.</li></ol>
+<div class="box"><b>Lab Virtual : Terbang A, B, C, D</b><div id="lab"></div></div>
+<h3>Data</h3><div class="data"><table><tr><td>Terbang</td><td>Diameter (cm)</td><td>Tinggi bingkai (cm)</td><td>f ‘dug’ (Hz)</td><td>f ‘tak’ (Hz)</td><td>f‘tak’ : f‘dug’</td></tr>
+${['A','B','C','D'].map(k=>`<tr><td>${k}</td><td>${num('d'+k)}</td><td>${num('t'+k)}</td><td>${num('g'+k)}</td><td>${num('k'+k)}</td><td>${num('r'+k)}</td></tr>`).join('')}</table></div>
+<h3>Analisis</h3><p>a. Pada semua terbang, mana yang lebih tinggi, ‘dug’ atau ‘tak’?</p>${ta('a1')}
+<p>b. Bagaimana hubungan diameter dengan frekuensi ‘dug’?</p>${ta('a2')}
+<p>c. Hitung panjang gelombang ‘dug’ dan ‘tak’ pada salah satu terbang dengan λ = v/f, v = 346 m/s.</p>${ta('a3')}
+<p>d. Mengapa pukulan di pinggir menghasilkan frekuensi lebih tinggi?</p>${ta('a4')}
+<h3>Simpulan dan Komunikasi</h3>${ta('s1')}${copyBtn('h1,dA,tA,gA,kA,rA,dB,tB,gB,kB,rB,dC,tC,gC,kC,rC,dD,tD,gD,kD,rD,a1,a2,a3,a4,s1')}
+<h3>Cek pemahaman</h3><p>Mengapa pukulan di pinggir menghasilkan frekuensi lebih tinggi?</p>${opts('c1',['Seluruh membran bergetar sebagai satu bagian','Membran dekat bingkai tertahan, hanya bagian sempit yang bergetar','Bagian pinggir lebih tebal sehingga bunyinya lebih keras'],1)}${foot}`,
+/*8*/`<h1>KB 2 : Cepat Rambat dan Sifat Bunyi</h1><h3>Orientasi Masalah dan Hipotesis</h3><p>Kamu berdiri 70 m dari panggung. Tangan penabuh terlihat memukul jidhur, tetapi bunyi dhung terdengar sesaat kemudian.</p>
+<div class="box"><b>Cepat rambat bunyi di udara kira-kira … m/s dan dipengaruhi oleh…</b>${ta('h2')}</div>
+<h3>A. Cepat Rambat Bunyi</h3><p>Bergantung pada elastisitas dan massa jenis medium: paling cepat pada zat padat, paling lambat pada gas. Di udara, suhu berpengaruh.</p>
+<div class="f">v = λ·f = λ/T &nbsp;&nbsp; v ≈ 331 + 0,6 T (m/s, T dalam °C)</div>
+<div class="data"><table><tr><td>Medium</td><td>v</td></tr><tr><td>Udara (0 °C)</td><td>331 m/s</td></tr><tr><td>Udara (20 °C)</td><td>343 m/s</td></tr><tr><td>Air (14 °C)</td><td>1.440 m/s</td></tr><tr><td>Air laut</td><td>1.560 m/s</td></tr><tr><td>Kayu keras</td><td>≈ 4.000 m/s</td></tr><tr><td>Besi / baja</td><td>≈ 5.000 m/s</td></tr></table></div>
+<p><b>Contoh:</b> suhu 25 °C, penonton 69,2 m dari jidhur. v = 331 + 0,6(25) = 346 m/s, t = 69,2/346 = 0,20 s. Cahaya sampai hampir seketika, jadi pukulan terlihat lebih dulu.</p>
+<h3>B. Sifat-Sifat Gelombang Bunyi</h3><ul><li><b>Pemantulan:</b> bunyi memantul di permukaan keras (gema), misalnya bunyi terbang bergema di dinding gedung.</li><li><b>Pembiasan:</b> bunyi membelok akibat beda suhu udara, sehingga suara terdengar lebih jauh saat malam hari.</li><li><b>Difraksi:</b> bunyi melentur di tepi penghalang, sehingga jidhur terdengar dari balik tembok.</li><li><b>Interferensi:</b> gelombang saling menguatkan atau melemahkan, sehingga dua speaker membentuk titik keras dan lemah.</li></ul>${foot}`,
+/*9*/`<h1>LKM : Tabung Resonansi Bunyi</h1><h3>Rumusan Masalah</h3><p>Berapa cepat rambat bunyi di udara pada suhu ruang, dan seberapa dekat dengan teori?</p>
+<h3>Percobaan</h3><ol><li>Paralon 60 cm dalam ember berisi air diberi nada 500 Hz dari ponsel.</li><li>Geser posisi paralon; catat L1 dan L2 saat bunyi paling keras.</li></ol>
+<div class="box"><b>Lab Virtual : Tabung Resonansi (f = 500 Hz, T = 25 °C)</b>
+<p>Panjang kolom udara: <b id="Lv">30</b> cm</p><input type="range" id="sl" min="0" max="60" value="30" step="0.5" style="width:100%">
+<p>Kekerasan bunyi:</p><div class="meter"><i id="mt"></i></div>
+<button class="btn" onclick="bunyi()">🔊 Bunyikan</button><button class="btn" onclick="catat()">Catat posisi</button></div>
+<h3>Data</h3><div class="data"><table><tr><td>No</td><td>L1 (m)</td><td>L2 (m)</td><td>λ = 2(L2−L1) (m)</td><td>v = λ·f (m/s)</td></tr>
+${[1,2,3,4].map(i=>`<tr><td>${i}</td><td>${num('L1_'+i)}</td><td>${num('L2_'+i)}</td><td>${num('lm'+i)}</td><td>${num('vv'+i)}</td></tr>`).join('')}</table></div>
+<h3>Analisis</h3><p>a. Hitung nilai rata-rata v dari hasil percobaan, lalu cari selisihnya dengan nilai v teori.</p><p id="avg" class="fb"></p>${ta('b1')}
+<p>b. Apa penyebab perbedaannya?</p>${ta('b2')}<p>c. Mengapa resonansi pertama terjadi saat L₁ = λ/4?</p>${ta('b3')}<p>d. Mengapa tabung resonansi serupa dengan rongga bingkai terbang?</p>${ta('b4')}
+<h3>Simpulan dan Komunikasi</h3>${ta('s2')}${copyBtn('h2,L1_1,L2_1,lm1,vv1,L1_2,L2_2,lm2,vv2,L1_3,L2_3,lm3,vv3,L1_4,L2_4,lm4,vv4,b1,b2,b3,b4,s2')}
+<h3>Cek pemahaman</h3><p>Pada resonansi pertama, panjang kolom udara L₁ sama dengan …</p>${opts('c2',['λ/8','λ/4','λ/2','λ'],1)}${foot}`,
+/*10*/`<h1>KB 3 : Dawai dan Pipa Organa</h1><div class="box"><b>Ayo berpikir,</b> sebelum melakukan pementasan penabuh mengencangkan kulit dan tali kendang. Bagaimana panjang dan ketegangan memengaruhi nada?${ta('h3')}</div>
+<h3>A. Dawai</h3><p>Dawai yang terikat pada kedua ujungnya akan membentuk gelombang stasioner saat digetarkan.</p><div class="f">f<sub>n</sub> = (n+1)·v / 2L &nbsp; (n = 0, 1, 2, …) &nbsp;&nbsp; v = √(F/μ)</div>
+<p style="font-size:12px">f<sub>n</sub> = frekuensi harmonik (Hz); v = cepat rambat pada dawai (m/s); L = panjang dawai (m); F = gaya tegangan (N); μ = massa per satuan panjang (kg/m).</p>
+<p>Dawai yang lebih pendek, lebih tegang, dan lebih ringan menghasilkan nada yang lebih tinggi. Prinsip yang sama berlaku pada alat musik membran: kulit yang dikencangkan akan menaikkan nada terbang dan kendang.</p>
+<h3>B. Pipa Organa</h3><p><b>1. Pipa organa terbuka</b></p><div class="f">L = (n+1)λ<sub>n</sub>/2 &nbsp;&nbsp; f<sub>n</sub> = (n+1)v / 2L</div><p><b>2. Pipa organa tertutup</b></p><div class="f">L = (2n+1)λ<sub>n</sub>/4 &nbsp;&nbsp; f<sub>n</sub> = (2n+1)v / 4L</div>${foot}`,
+/*11*/`<h1>Rangkuman Materi</h1><div class="data" style="background:#fff"><table style="font-weight:400"><tr><td><b>Konsep</b></td><td><b>Inti dan Rumus</b></td></tr><tr><td>Gelombang bunyi</td><td>Mekanik longitudinal; butuh medium</td></tr><tr><td>Jenis bunyi</td><td>Infra &lt; 20 Hz; audio 20–20.000 Hz; ultra &gt; 20.000 Hz</td></tr><tr><td>Resonansi</td><td>Amplitudo membesar saat f<sub>paksa</sub> ≈ f<sub>alami</sub></td></tr><tr><td>Cepat rambat</td><td>v = λf; udara v ≈ 331 + 0,6T; v<sub>padat</sub> &gt; v<sub>cair</sub> &gt; v<sub>gas</sub></td></tr><tr><td>Sifat bunyi</td><td>Pemantulan, pembiasan, difraksi, interferensi</td></tr><tr><td>Dawai</td><td>f<sub>n</sub> = (n+1)v/2L; v = √(F/μ)</td></tr><tr><td>Pipa organa</td><td>Terbuka: f<sub>n</sub> = (n+1)v/2L; tertutup: f<sub>n</sub> = (2n+1)v/4L</td></tr><tr><td>Intensitas &amp; TI</td><td>I = P/4πr²; TI = 10 log(I/I₀); TI₂ = TI₁ − 20 log(r₂/r₁); TI<sub>n</sub> = TI₁ + 10 log n</td></tr><tr><td>Efek Doppler</td><td>f<sub>p</sub> = f<sub>s</sub>(v ± v<sub>p</sub>)/(v ∓ v<sub>s</sub>); mendekat naik, menjauh turun</td></tr></table></div>
+<p>Kaitan Dolalak: getaran membran terbang, rongga bingkai, jeda bunyi jidhur, jarak aman penonton, mobil hias kirab, dan pilot paralayang.</p>${foot}`,
+lit('s1','Empat terbang diselidiki (data ilustrasi): A (d = 25 cm; dug 220 Hz; tak 880 Hz), B (30 cm; 180; 760), C (35 cm; 150; 640), D (40 cm; 130; 560). Cepat rambat bunyi 346 m/s.',['Pada keempat terbang, frekuensi tak lebih tinggi daripada frekuensi dug.','Makin besar diameter terbang, frekuensi dug cenderung makin rendah.','Bunyi tak terbang A (880 Hz) tergolong ultrasonik.','Panjang gelombang bunyi dug terbang C sekitar 2,3 m.','Perbandingan frekuensi tak terhadap dug pada terbang A tepat 4:1, sedangkan pada terbang B kurang dari 4:1.'],'ABD'),
+lit('s2','Mobil hias kirab memutar nada 1000 Hz dan melaju 20 m/s melewati penonton yang diam (v = 340 m/s).',['Penonton mendengar nada sekitar 1.062 Hz ketika mobil mendekat.','Penonton mendengar nada sekitar 944 Hz setelah mobil lewat.','Nada berubah karena pemain keyboard mengubah frekuensi sumber.','Frekuensi yang dipancarkan sumber tetap 1000 Hz sepanjang perjalanan.','Panjang gelombang bunyi di depan mobil yang mendekat lebih pendek daripada di belakang mobil saat menjauh.'],'ABDE'),
+lit('s3','Sebuah dawai sepanjang 0,60 m dengan v = 240 m/s, dan sebuah pipa organa tertutup sepanjang 0,25 m dengan v = 340 m/s.',['Frekuensi nada dasar dawai 200 Hz.','Frekuensi nada atas ke-2 dawai 600 Hz.','Frekuensi nada atas ke-1 pipa organa tertutup 680 Hz.','Frekuensi nada dasar pipa organa tertutup 340 Hz.','Nada atas ke-4 dawai dapat beresonansi dengan nada atas ke-1 pipa organa tertutup karena memiliki frekuensi yang sama.'],'ABD'),
+/*15*/`<h1>Angket Cinta Budaya Lokal</h1><p>Isilah dengan jujur dengan memilih salah satu kolom jawaban.</p><div class="data"><table id="ang"><tr><td>Pernyataan</td><td>SS</td><td>S</td><td>R</td><td>TS</td><td>STS</td></tr>
+${['Saya mengetahui nama dan fungsi alat musik pengiring Dolalak, seperti terbang, kendang, dan jidhur.','Saya bangga bahwa Dolalak adalah kesenian Purworejo.','Saya senang menonton atau ikut berlatih Dolalak di lingkungan saya.','Saya bersedia ikut menjaga kelestarian alat musik dan pertunjukan Dolalak.','Saya ingin memperkenalkan sisi ilmiah Dolalak kepada teman melalui poster atau video.'].map((t,i)=>`<tr><td style="font-weight:500;text-align:left">${i+1}. ${t}</td>${[5,4,3,2,1].map(v=>`<td><input type="radio" data-s name="a${i}" id="a${i}_${v}" value="${v}"></td>`).join('')}</tr>`).join('')}</table></div>
+<p style="font-size:12px">SS = sangat setuju, S = setuju, R = ragu-ragu, TS = tidak setuju, STS = sangat tidak setuju.</p><button class="btn" onclick="hasil()">Hasil akhir</button><div class="box" id="hs" style="min-height:70px"></div>${foot}`,
+/*16*/`<h1>Daftar Pustaka</h1>${['Azizah, U. N. (2023). Tari Dolalak, warisan budaya Purworejo yang masih lestari hingga kini. detikJateng.','BSKAP. (2024). Keputusan Kepala BSKAP No. 032/H/KR/2024 tentang Capaian Pembelajaran. Kemendikbudristek.','Giancoli, D. C. (2001). Fisika (Edisi 5, Jilid 1). Erlangga.','Halliday, Resnick, &amp; Walker. (2010). Fisika Dasar (Edisi 7, Jilid 1). Erlangga.','Kemnaker RI. (2018). Permenaker No. 5 Tahun 2018 tentang K3 Lingkungan Kerja.','Prihatini, N. S. (2023). Otoritas estetik pada pertunjukan seni tari (studi kasus Tari Dolalak). Jurnal Panggung, 33(1).','Putri, Winarti, &amp; Yulianti. (2024). Perkembangan kesenian Dolalak tahun 1970–2021. FACTUM, 13(1), 1–12.','Radjawane, Tinambunan, &amp; Jono. (2022). Fisika untuk SMA/MA Kelas XI. Kemendikbudristek.','Staacks, S., et al. (2018). Advanced tools for smartphone-based experiments: phyphox. Physics Education, 53(4), 045009.','Tipler, P. A. (1998). Fisika untuk Sains dan Teknik (Edisi 3, Jilid 1). Erlangga'].map(x=>`<p>${x}</p>`).join('')}
+<h1 style="font-size:24px">Profil Pengembang</h1><div class="box"><b>Alfina Husna Fahmi, S.Si.</b><p>Lahir di Purworejo, Jawa Tengah pada 25 Maret 2001. Saat ini sedang menempuh Pascasarjana, program magister pendidikan fisika Universitas Negeri Yogyakarta. Resmi memperoleh gelar Sarjana Sains dari UIN Sunan Kalijaga Yogyakarta tahun 2023.</p></div>
+<div class="box"><b>Dr. Kuncoro Asih Nugroho, M.Pd., M.Sc.</b><p>Dosen aktif program studi pendidikan fisika Universitas Negeri Yogyakarta. Memperoleh gelar sarjana dari Universitas Negeri Yogyakarta, serta Magister dan Doktor di Universitas Gadjah Mada Yogyakarta.</p></div>${foot}`
+];
+const MENU=[['Petunjuk Penggunaan',3],['Kompetensi & Tujuan Pembelajaran',4],['Pendahuluan',5],['KB 1 Bunyi & Frekuensi',6],['KB 2 Cepat Rambat Bunyi',8],['KB 3 Resonansi Bunyi',10],['KB 4 Intensitas Bunyi',-1],['KB 5 Efek Doppler',-1],['Rangkuman Materi',11],['Proyek Akhir',-1],['Latihan Soal Literasi Sains',12],['Angket Cinta Budaya Lokal',15],['Daftar Pustaka',16]];
+
+/* ===== Navigasi ===== */
+const st=$('#stage');let cur=0;
+st.innerHTML=P.map((h,i)=>`<section class="pg" id="p${i}" hidden>${i?'<img class="hd" src="assets/penabuh-kecil.png" alt="" onerror="this.remove()">':''}${h}</section>`).join('')+`<div class="nav"><button onclick="go(cur-1)">‹</button><button class="h" onclick="go(2)">⌂</button><button onclick="go(cur+1)">›</button></div>`;
+$('#menu').innerHTML=MENU.map(([t,n])=>`<button onclick="mn(${n})">${t}</button>`).join('');
+function mn(n){n<0?alert('Halaman ini belum ada di PDF yang dikirim. Tambahkan di array P pada index.html.'):go(n)}
+function go(n){n=Math.max(0,Math.min(P.length-1,n));$('#p'+cur).hidden=true;cur=n;const e=$('#p'+n);e.hidden=false;e.scrollTop=0;history.replaceState(null,'','#'+(n+1))}
+function fs(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()}
+addEventListener('keydown',e=>{if(/TEXTAREA|INPUT/.test(e.target.tagName))return;if(e.key=='ArrowRight')go(cur+1);if(e.key=='ArrowLeft')go(cur-1)});
+let x0;st.addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});st.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>90&&!/INPUT|TEXTAREA/.test(e.target.tagName))go(cur+(d<0?1:-1))});
+
+/* ===== Simpan jawaban otomatis ===== */
+const K='emodul-bunyi:';
+function sv(e){const t=e.target;if(!t.hasAttribute('data-s'))return;try{localStorage.setItem(K+(t.type=='radio'?t.name:t.id),t.type=='radio'?t.id:t.value)}catch(_){}hitung()}
+st.addEventListener('input',sv);st.addEventListener('change',sv);
+function load(){document.querySelectorAll('[data-s]').forEach(t=>{try{const v=localStorage.getItem(K+(t.type=='radio'?t.name:t.id));if(v==null)return;if(t.type=='radio')t.checked=(t.id==v);else t.value=v}catch(_){}})}
+function salin(ids){const t=ids.split(',').map(i=>i+': '+($('#'+i).value||'-')).join('\n');navigator.clipboard?.writeText(t).then(()=>alert('Jawaban LKM tersalin ke clipboard.'),()=>prompt('Salin jawabanmu:',t))}
+
+/* ===== Audio ===== */
+let ac;const A=()=>ac||(ac=new (window.AudioContext||window.webkitAudioContext)());
+function tone(f,d=1,g=.3,type='sine'){const c=A(),o=c.createOscillator(),v=c.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(g,c.currentTime);v.gain.exponentialRampToValueAtTime(.001,c.currentTime+d);o.connect(v).connect(c.destination);o.start();o.stop(c.currentTime+d)}
+
+/* ===== Lab terbang ===== */
+const TB={A:[25,220,880],B:[30,180,760],C:[35,150,640],D:[40,130,560]};
+$('#lab').innerHTML=Object.keys(TB).map(k=>`<p style="margin:6px 0"><b>Terbang ${k}</b> <button class="btn" onclick="ptb('${k}',1)">▶ Dug</button><button class="btn" onclick="ptb('${k}',2)">▶ Tak</button></p>`).join('');
+function ptb(k,j){const f=TB[k][j];tone(f,j==1?1.4:.35,.4,'triangle');const el=$('#'+(j==1?'g':'k')+k);el.value=f;el.dispatchEvent(new Event('input',{bubbles:true}));if(!$('#d'+k).value){$('#d'+k).value=TB[k][0];$('#d'+k).dispatchEvent(new Event('input',{bubbles:true}))}}
+
+/* ===== Tabung resonansi ===== */
+const V=346,F=500,LAM=V/F,L1T=LAM/4*100,L2T=3*LAM/4*100;
+const loud=L=>Math.max(Math.exp(-(((L-L1T)/2.5)**2)),Math.exp(-(((L-L2T)/2.5)**2)));
+$('#sl').oninput=()=>{const L=+$('#sl').value;$('#Lv').textContent=L;$('#mt').style.width=(loud(L)*100)+'%'};
+function bunyi(){tone(F,1,.04+.5*loud(+$('#sl').value))}
+function catat(){const L=(+$('#sl').value)/100;for(let i=1;i<=4;i++){for(const k of ['L1_','L2_']){const e=$('#'+k+i);if(!e.value){e.value=L.toFixed(3);e.dispatchEvent(new Event('input',{bubbles:true}));return}}}}
+function hitung(){
+  let s=0,n=0;for(let i=1;i<=4;i++){const a=+$('#L1_'+i).value,b=+$('#L2_'+i).value;if(a&&b&&b>a){const l=2*(b-a);s+=l*F;n++}}
+ $('#avg').textContent=n?`Cek otomatis dari L1 dan L2: v rata-rata = ${(s/n).toFixed(1)} m/s; v teori = ${331+.6*25} m/s; selisih = ${Math.abs(s/n-346).toFixed(1)} m/s`:''}
+
+/* ===== Kuis ===== */
+function pick(b,i){const q=b.parentNode,a=+q.dataset.quiz;q.querySelectorAll('.opt').forEach((o,j)=>{o.classList.remove('ok','no');if(j==a)o.classList.add('ok')});if(i!=a)b.classList.add('no');q.querySelector('.fb').textContent=i==a?'✅ Benar!':'❌ Belum tepat, coba pahami lagi materinya.'}
+function cek(b){const box=b.previousElementSibling.querySelector('[data-key]'),key=box.dataset.key;let ok=true;box.querySelectorAll('label').forEach(l=>{const c=l.querySelector('input'),should=key.includes(c.value);l.classList.remove('ok','no');if(should)l.classList.add('ok');else if(c.checked)l.classList.add('no');if(should!=c.checked)ok=false});b.nextElementSibling.textContent=ok?'✅ Semua jawaban tepat!':'❌ Hijau = pernyataan yang benar, merah = pilihanmu yang keliru.'}
+
+/* ===== Angket ===== */
+function hasil(){let s=0,n=0;for(let i=0;i<5;i++){const c=document.querySelector(`input[name=a${i}]:checked`);if(c){s+=+c.value;n++}}
+ if(n<5)return $('#hs').innerHTML='<p>Lengkapi semua pernyataan terlebih dahulu ('+n+'/5 terisi).</p>';
+ const p=s/25*100,k=p>=81?'Sangat tinggi':p>=61?'Tinggi':p>=41?'Cukup':p>=21?'Rendah':'Sangat rendah';
+ $('#hs').innerHTML=`<p><b>Skor: ${s} dari 25 (${p.toFixed(0)}%)</b><br>Kategori cinta budaya lokal: <b>${k}</b></p>`}
+
+$('#p0').style.background="url(assets/cover-bg.jpg) center/cover, var(--bg)";
+load();hitung();go((parseInt(location.hash.slice(1))||1)-1);
+</script>
+</body>
+</html>
